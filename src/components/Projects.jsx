@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import { FiMaximize2, FiX, FiChevronDown } from "react-icons/fi";
+import { FiMaximize2, FiX, FiChevronDown, FiExternalLink } from "react-icons/fi";
 
 import so1 from "../assest/so1.jpg";
 import so2 from "../assest/so2.jpg";
@@ -37,6 +37,13 @@ import "./Projects.css";
 const MOTION_VIDS = Array.from({ length: 17 }, (_, i) => `/motion/Ved${i + 1}.mp4`);
 const BRAND_PDFS = ["/branding/logo1.pdf", "/branding/logo2.pdf"];
 const BRAND_VID = "/branding/icone.mp4";
+const RESULT_PDFS = [
+  { file: "Lucent Q3 2026 Social Media Report.pdf", title: "Lucent – Q3 2026" },
+  { file: "Outgreens Q3 2026 Social Media Report (1).pdf", title: "Outgreens – Q3 2026 (Full)" },
+  { file: "Outgreens Q3 2026 Social Media Report.pdf", title: "Outgreens – Q3 2026" },
+  { file: "retree_report_Q3.pdf", title: "Retree – Q3 2026" },
+  { file: "تقرير_الربع_الثالث_ميجوس (1).pdf", title: "Miegos – Q3 2026" },
+];
 
 const SOCIAL_IMGS = [
   so1, so2, so3, so4, so6, so7, so8, so9, so10,
@@ -54,9 +61,13 @@ const ALL_PROJECTS = [
     id: `bp${i}`, category: "branding", type: "pdf", src,
   })),
   { id: "bv0", category: "branding", type: "video", src: BRAND_VID },
+  ...RESULT_PDFS.map(({ file, title }, i) => ({
+    id: `r${i}`, category: "result", type: "report", title,
+    src: `/result/${encodeURIComponent(file)}`,
+  })),
 ];
 
-const TABS = ["All", "Motion", "Social", "Branding"];
+const TABS = ["All", "Motion", "Social", "Branding", "Result"];
 
 function Projects() {
   const [tab, setTab] = useState("All");
@@ -191,6 +202,28 @@ function Projects() {
                           <iframe src={proj.src} title={proj.id} />
                           <span className="proj-badge">{proj.category}</span>
                         </div>
+                      )}
+
+                      {proj.type === "report" && (
+                        <>
+                          <div className="proj-iframe-box proj-iframe-box--report">
+                            <iframe
+                              src={`${proj.src}#toolbar=0&navpanes=0&view=FitH`}
+                              title={proj.title}
+                              loading="lazy"
+                            />
+                            <span className="proj-badge">{proj.category}</span>
+                          </div>
+                          <a
+                            className="proj-report-link"
+                            href={proj.src}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span>{proj.title}</span>
+                            <FiExternalLink aria-hidden="true" />
+                          </a>
+                        </>
                       )}
                     </motion.div>
                   ))}
