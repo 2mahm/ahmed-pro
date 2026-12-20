@@ -7,7 +7,8 @@ import {
   SiAdobeaftereffects,
   SiAdobepremierepro,
 } from "react-icons/si";
-import myImage from "../assest/ahmed.png";
+import myImage from "../assest/ahmed.jpeg";
+import Results from "./Results";
 import "./About.css";
 
 const SKILLS = [
@@ -18,7 +19,7 @@ const SKILLS = [
 ];
 
 const STATS = [
-  { value: "5+", label: "Years Exp." },
+  { value: "7+", label: "Years Exp." },
   { value: "100+", label: "Projects" },
   { value: "50+", label: "Clients" },
 ];
@@ -63,7 +64,7 @@ function About() {
           transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className="about-bio">
-            Senior Graphic &amp; Motion Designer with <strong>5+ years of experience</strong> across
+            Senior Graphic &amp; Motion Designer with <strong>7+ years of experience</strong> across
             apparel prepress, advertising, and travel &amp; tourism marketing. I&apos;ve led teams of
             4–6 designers, standardized creative pipelines, and delivered bilingual campaigns
             for fashion, F&amp;B, automotive, and tourism brands. Proficient in prepress workflows
@@ -84,6 +85,8 @@ function About() {
               </motion.div>
             ))}
           </div>
+
+          <Results />
 
           <div className="skill-bars">
             {SKILLS.map((skill, i) => (
