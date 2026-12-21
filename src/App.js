@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import ScrollProgress from "./components/ScrollProgress";
 import LoadingScreen from "./components/LoadingScreen";
 import CustomCursor from "./components/CustomCursor";
 import Navbar from "./components/Navbar";
@@ -23,7 +24,7 @@ function App() {
   const toggleTheme = () => setTheme(t => (t === "dark" ? "light" : "dark"));
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <AnimatePresence>
         {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
       </AnimatePresence>
@@ -31,6 +32,7 @@ function App() {
       {!loading && (
         <div className="App">
           <CustomCursor />
+          <ScrollProgress />
           <Navbar theme={theme} toggleTheme={toggleTheme} />
           <main>
             <Hero />
@@ -51,7 +53,7 @@ function App() {
           </a>
         </div>
       )}
-    </>
+    </MotionConfig>
   );
 }
 

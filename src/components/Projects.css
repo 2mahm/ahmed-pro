@@ -97,6 +97,8 @@
 }
 
 .filter-btn {
+  position: relative;
+  isolation: isolate;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   color: var(--text-2);
@@ -116,53 +118,123 @@
 }
 
 .filter-btn.active {
-  background: linear-gradient(135deg, #8b5cf6, #ec4899);
   border-color: transparent;
   color: #fff;
+}
+
+.filter-btn:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+/* Gradient pill that slides to the active tab (framer layoutId) */
+.filter-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 100px;
+  background: var(--gradient);
   box-shadow: 0 4px 18px rgba(139, 92, 246, 0.4);
 }
 
-/* Grid */
-.proj-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 22px;
+.filter-label {
+  position: relative;
 }
 
-/* Card */
-.proj-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+/* ── Coverflow carousel ── */
+.coverflow {
+  --card-w: clamp(230px, 34vw, 420px);
+  position: relative;
+}
+
+/* Soft floor glow under the centre card */
+.coverflow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  width: min(720px, 90%);
+  height: 120px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.28), transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.cf-stage {
+  position: relative;
+  height: calc(var(--card-w) * 1.2 + 48px);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  border-radius: 24px;
+}
+
+.cf-stage:active {
+  cursor: grabbing;
+}
+
+.cf-stage:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 4px;
+}
+
+/* Every card is centred in the stage; framer-motion moves it out to its slot */
+.cf-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cf-card {
+  position: relative;
+  width: var(--card-w);
   border-radius: 20px;
-  overflow: visible;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  position: relative;
-}
-
-.proj-card:hover {
-  border-color: rgba(139, 92, 246, 0.3);
-  transform: translateY(-6px);
-  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.35),
-              0 0 0 1px rgba(139, 92, 246, 0.1);
-}
-
-/* Media area */
-.proj-media {
-  position: relative;
-  width: 100%;
+  overflow: hidden;
   background: #000;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  will-change: transform;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.proj-media img {
+.cf-card.is-center {
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.25);
+}
+
+.cf-card--image.is-center {
+  cursor: pointer;
+}
+
+.cf-card:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 4px;
+}
+
+.cf-media {
+  position: relative;
+  overflow: hidden;
+}
+
+.cf-media img {
   width: 100%;
-  aspect-ratio: 4 / 4;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
   display: block;
-  transition: transform 0.5s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.proj-media video {
+.cf-card.is-center:hover .cf-media img {
+  transform: scale(1.05);
+}
+
+.cf-media video {
   width: 100%;
   aspect-ratio: 10 / 12;
   object-fit: contain;
@@ -170,11 +242,91 @@
   background: #000;
 }
 
-.proj-card--video {
+.cf-media--pdf {
+  aspect-ratio: 4 / 3;
+  background: var(--bg-secondary);
+}
+
+.cf-media--pdf iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Transparent layer over side cards: click brings the card to the centre */
+.cf-select {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+/* Controls under the carousel */
+.cf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.cf-arrow {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+
+.cf-arrow:hover:not(:disabled) {
+  background: var(--gradient);
+  border-color: transparent;
+  color: #fff;
+  transform: scale(1.08);
+}
+
+.cf-arrow:disabled {
+  opacity: 0.35;
   cursor: default;
 }
-.proj-card:hover .proj-media img {
-  transform: scale(1.06);
+
+.cf-arrow:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.cf-progress {
+  width: min(260px, 40vw);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.cf-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--gradient);
+  transform-origin: 0 50%;
+}
+
+.cf-counter {
+  min-width: 64px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
 }
 
 /* Hover overlay */
@@ -189,7 +341,8 @@
   transition: opacity 0.3s ease;
 }
 
-.proj-card:hover .proj-overlay {
+.cf-card.is-center:hover .proj-overlay,
+.cf-card.is-center:focus-visible .proj-overlay {
   opacity: 1;
 }
 
@@ -207,7 +360,7 @@
   transition: transform 0.3s ease;
 }
 
-.proj-card:hover .proj-expand {
+.cf-card.is-center:hover .proj-expand {
   transform: scale(1);
 }
 
@@ -228,20 +381,6 @@
   letter-spacing: 0.5px;
   text-transform: capitalize;
   z-index: 2;
-}
-
-/* PDF iframe */
-.proj-iframe-box {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--bg-secondary);
-}
-
-.proj-iframe-box iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
 }
 
 /* Empty state */
@@ -268,6 +407,57 @@
 .lightbox-content {
   position: relative;
   max-width: min(92vw, 1000px);
+  display: flex;
+  justify-content: center;
+}
+
+.lightbox-content img {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.lightbox-content img:active {
+  cursor: grabbing;
+}
+
+.lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.lightbox-nav:hover {
+  background: rgba(139, 92, 246, 0.55);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.lightbox-nav--prev { left: 24px; }
+.lightbox-nav--next { right: 24px; }
+
+.lightbox-counter {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
 }
 
 .video-modal-content {
@@ -284,9 +474,10 @@
 }
 
 .lightbox-close {
-  position: absolute;
-  top: -48px;
-  right: 0;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
   background: rgba(255, 255, 255, 0.1);
   border: none;
   color: #fff;
@@ -305,15 +496,20 @@
   background: rgba(139, 92, 246, 0.5);
 }
 
+.lightbox-close:focus-visible,
+.lightbox-nav:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .projects {
     padding: 80px 20px;
   }
 
-  .proj-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
+  .coverflow {
+    --card-w: clamp(200px, 52vw, 340px);
   }
 }
 
@@ -322,12 +518,30 @@
     padding: 60px 16px;
   }
 
-  .proj-grid {
-    grid-template-columns: 1fr;
+  .coverflow {
+    --card-w: 64vw;
+  }
+
+  .cf-controls {
+    gap: 10px;
   }
 
   .filter-btn {
     padding: 8px 18px;
     font-size: 13px;
   }
+
+  .lightbox-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .lightbox-nav--prev { left: 10px; }
+  .lightbox-nav--next { right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-media img { transition: none; }
+  .see-more-icon { animation: none; }
 }

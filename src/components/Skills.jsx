@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import useTilt from "../hooks/useTilt";
 import {
   SiAdobephotoshop,
   SiAdobeillustrator,
@@ -40,6 +41,31 @@ const CATEGORIES = [
   },
 ];
 
+function SkillCard({ item, inView, delay }) {
+  const tilt = useTilt(12);
+  return (
+    <motion.div
+      className="skill-card"
+      style={{ ...tilt.style, "--glow": item.color }}
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
+      initial={{ opacity: 0, scale: 0.75 }}
+      animate={
+        inView
+          ? { opacity: 1, scale: 1, transition: { duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] } }
+          : {}
+      }
+      whileHover={{ y: -5 }}
+      transition={{ type: "spring", stiffness: 300, damping: 22 }}
+    >
+      <span className="sc-icon" style={{ color: item.color }}>
+        {item.icon}
+      </span>
+      <span className="sc-name">{item.name}</span>
+    </motion.div>
+  );
+}
+
 function Skills() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
 
@@ -70,22 +96,12 @@ function Skills() {
               <div className="category-label">{cat.label}</div>
               <div className="skills-row">
                 {cat.items.map((item, ii) => (
-                  <motion.div
+                  <SkillCard
                     key={item.name}
-                    className="skill-card"
-                    initial={{ opacity: 0, scale: 0.75 }}
-                    animate={inView ? { opacity: 1, scale: 1 } : {}}
-                    transition={{
-                      duration: 0.4,
-                      delay: ci * 0.12 + ii * 0.055,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    <span className="sc-icon" style={{ color: item.color }}>
-                      {item.icon}
-                    </span>
-                    <span className="sc-name">{item.name}</span>
-                  </motion.div>
+                    item={item}
+                    inView={inView}
+                    delay={ci * 0.12 + ii * 0.055}
+                  />
                 ))}
               </div>
             </motion.div>
